@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>RPG Creature Search</title>
+    <style>
+      :root {
+        --font-main: "Merriweather", serif;
+        --font-accent: "Georgia", serif;
+        --color-bg: #cab3d1;
+        --color-text: #351355;
+        --color-primary: #68358c;
+        --color-border: #624a85;
+        --radius: 0.6rem;
+        --transition: 0.2s ease;
+      }
+
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        font-family: var(--font-main);
+        background-color: var(--color-bg);
+        color: var(--color-text);
+        line-height: 1.6;
+        padding: 2rem;
+        display: flex;
+        justify-content: center;
+      }
+
+      .container {
+        max-width: 500px;
+        width: 100%;
+        background: #a087a8;
+        padding: 2rem;
+        border-radius: var(--radius);
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+      }
+
+      h1,
+      h2 {
+        font-family: var(--font-main);
+        font-weight: 700;
+        margin-bottom: 1rem;
+        text-align: center;
+      }
+
+      input[type="text"] {
+        width: 100%;
+        padding: 0.7rem 1rem;
+        border: 1px solid var(--color-border);
+        border-radius: var(--radius);
+        font-family: var(--font-accent);
+        font-size: 1rem;
+        background-color: #e7e7e7;
+        transition: border var(--transition), box-shadow var(--transition);
+        margin-bottom: 1rem;
+      }
+
+      input:focus {
+        outline: none;
+        border-color: var(--color-primary);
+        box-shadow: 0 0 0 2px rgba(104, 51, 145, 0.2);
+      }
+
+      button {
+        padding: 0.7rem 1.4rem;
+        border: none;
+        border-radius: var(--radius);
+        background-color: var(--color-primary);
+        color: #fff;
+        font-family: var(--font-accent);
+        font-size: 1rem;
+        cursor: pointer;
+        transition: background-color var(--transition),
+          transform var(--transition);
+        width: 100%;
+        margin-bottom: 1rem;
+      }
+
+      button:hover {
+        background-color: #340d4d;
+      }
+
+      button:active {
+        transform: scale(0.97);
+      }
+
+      #types span {
+        display: inline-block;
+        background: #e5e5e5;
+        padding: 0.3rem 0.6rem;
+        margin: 0.2rem;
+        border-radius: var(--radius);
+        font-size: 0.9rem;
+      }
+
+      /* Optional: better layout for stats */
+      #creature-id,
+      #weight,
+      #height,
+      #hp,
+      #attack,
+      #defense,
+      #special-attack,
+      #special-defense,
+      #speed {
+        text-align: center;
+        margin: 0.2rem 0;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <h1>RPG Creature Search</h1>
+
+      <!-- Input and Button -->
+      <input
+        id="search-input"
+        type="text"
+        required
+        placeholder="Enter name or ID"
+      />
+      <button id="search-button">Search</button>
+
+      <!-- Creature Info -->
+      <h2 id="creature-name"></h2>
+      <p id="creature-id"></p>
+      <p id="weight"></p>
+      <p id="height"></p>
+      <div id="types"></div>
+
+      <p id="hp"></p>
+      <p id="attack"></p>
+      <p id="defense"></p>
+      <p id="special-attack"></p>
+      <p id="special-defense"></p>
+      <p id="speed"></p>
+    </div>
+
+    <script>
+      const searchInput = document.getElementById("search-input");
+      const searchButton = document.getElementById("search-button");
+
+      const creatureName = document.getElementById("creature-name");
+      const creatureId = document.getElementById("creature-id");
+      const weight = document.getElementById("weight");
+      const height = document.getElementById("height");
+      const types = document.getElementById("types");
+
+      const hp = document.getElementById("hp");
+      const attack = document.getElementById("attack");
+      const defense = document.getElementById("defense");
+      const specialAttack = document.getElementById("special-attack");
+      const specialDefense = document.getElementById("special-defense");
+      const speed = document.getElementById("speed");
+
+      searchButton.addEventListener("click", async () => {
+        const searchTerm = searchInput.value.trim().toLowerCase();
+        if (!searchTerm) return;
+
+        try {
+          const res = await fetch(
+            `https://rpg-creature-api.freecodecamp.rocks/api/creature/${searchTerm}`
+          );
+          if (!res.ok) throw new Error();
+          const data = await res.json();
+          updateUI(data);
+        } catch {
+          alert("Creature not found");
+        }
+      });
+
+      function updateUI(data) {
+        creatureName.textContent = data.name.toUpperCase();
+        creatureId.textContent = `#${data.id}`;
+        weight.textContent = `Weight: ${data.weight}`;
+        height.textContent = `Height: ${data.height}`;
+
+        types.innerHTML = "";
+        data.types.forEach((item) => {
+          const span = document.createElement("span");
+          span.textContent = (item.type?.name || item.name).toUpperCase();
+          types.appendChild(span);
+        });
+
+        hp.textContent = data.stats[0].base_stat;
+        attack.textContent = data.stats[1].base_stat;
+        defense.textContent = data.stats[2].base_stat;
+        specialAttack.textContent = data.stats[3].base_stat;
+        specialDefense.textContent = data.stats[4].base_stat;
+        speed.textContent = data.stats[5].base_stat;
+      }
+    </script>
+  </body>
+</html>
